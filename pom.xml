@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>kz.edu</groupId>
+  <artifactId>shop</artifactId>
+  <version>1.0</version>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <!-- Профильдер осы мәндерді ауыстырады -->
+    <test.groups>smoke | regression</test.groups>
+    <test.excluded>ui</test.excluded>
+    <test.rerun>2</test.rerun>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <groups>${test.groups}</groups>
+          <excludedGroups>${test.excluded}</excludedGroups>
+          <rerunFailingTestsCount>${test.rerun}</rerunFailingTestsCount>
+          <testFailureIgnore>true</testFailureIgnore>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <groups>${test.groups}</groups>
+          <excludedGroups>${test.excluded}</excludedGroups>
+          <rerunFailingTestsCount>${test.rerun}</rerunFailingTestsCount>
+          <testFailureIgnore>true</testFailureIgnore>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.13</version>
+        <executions>
+          <execution>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>1.17.4</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.2.1</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <targetClasses><param>kz.edu.shop.*</param></targetClasses>
+          <targetTests><param>kz.edu.shop.*Test</param></targetTests>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>smoke</id>
+      <properties>
+        <test.groups>smoke</test.groups>
+        <skipITs>true</skipITs>
+      </properties>
+    </profile>
+    <profile>
+      <id>regression</id>
+      <properties>
+        <test.groups>smoke | regression</test.groups>
+      </properties>
+    </profile>
+    <profile>
+      <id>ui</id>
+      <properties>
+        <test.groups>ui</test.groups>
+        <test.excluded>none</test.excluded>
+      </properties>
+    </profile>
+  </profiles>
+</project>
